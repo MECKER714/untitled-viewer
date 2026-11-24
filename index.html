@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Untitled · 3D 뷰어</title>
+<style>*{box-sizing:border-box}html,body,model-viewer{width:100%;height:100%;margin:0}body{font:15px/1.6 system-ui;color:#31342e;background:radial-gradient(ellipse at 50% 56%,#d7d9ce, #f4f3ec 72%)}model-viewer{display:block;--poster-color:transparent}#notice{position:absolute;top:44%;left:10%;right:10%;text-align:center;pointer-events:none}#notice:empty{display:none}</style></head><body>
+<model-viewer id="object" src="./Untitled.glb" alt="Untitled 3D 모델" camera-controls camera-orbit="25deg 68deg 108%" min-camera-orbit="auto auto 20%" max-camera-orbit="auto auto 250%" shadow-intensity=".65" interaction-prompt="none"></model-viewer>
+<div id="notice" role="status">3D 모델을 불러오는 중입니다.</div>
+<script>
+const model=document.getElementById('object'), notice=document.getElementById('notice');
+const embedded=parent!==window, origin=new URLSearchParams(location.search).get('parent');
+const angles=[[25,68,108],[100,77,100],[133,61,78]];
+let manual=false, last=-1;
+if(embedded) model.removeAttribute('camera-controls');
+function updateView(p){
+ const i=Math.min(1,Math.floor(p)), t=p-i;
+ const v=angles[i].map((x,j)=>x+(angles[i+1][j]-x)*t);
+ model.setAttribute('camera-orbit',v[0]+'deg '+v[1]+'deg '+v[2]+'%');
+}
+addEventListener('message',e=>{
+ const d=e.data;
+ if(!embedded||e.source!==parent||e.origin!==origin||d?.type!=='untitled:scene'||!Number.isFinite(d.p))return;
+ const p=Math.max(0,Math.min(2,d.p)), next=d.manual===true;
+ if(!next&&(last!==p||manual))updateView(p);
+ model.toggleAttribute('camera-controls',next);manual=next;last=p;
+});
+model.addEventListener('load',()=>{notice.textContent='';});
+model.addEventListener('error',()=>{notice.textContent='모델을 열 수 없습니다. Untitled.glb 경로와 WebGL 지원 여부를 확인해 주세요.'});
+if(embedded&&/^https?:\/\//.test(origin))parent.postMessage({type:'untitled:ready'},origin);
+</script><script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js" onerror="document.getElementById('notice').textContent='3D 뷰어를 불러오지 못했습니다. 연결을 확인해 주세요.'"></script></body></html>
