@@ -1,32 +1,32 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Untitled · 3D 뷰어</title>
 <style>
-/* GitHub 주소를 직접 열 때 쓰는 기본 배경입니다. 아임웹 안에서는 전달받은 bg 값으로 덮어씁니다. */
+
 *{box-sizing:border-box}html,body,model-viewer{width:100%;height:100%;margin:0}body{font:15px/1.6 system-ui;color:#31342e;background:radial-gradient(ellipse at 50% 56%,#d7d9ce, #f4f3ec 72%)}model-viewer{display:block;--poster-color:transparent}#notice{position:absolute;top:44%;left:10%;right:10%;text-align:center;pointer-events:none}#notice:empty{display:none}</style></head><body>
-<!-- src는 이 index.html과 같은 폴더에 올린 모델 파일을 가리킵니다. -->
+//모델 이름은 파일명에 맞게 변경
 <model-viewer id="object" src="./Untitled.glb" alt="Untitled 3D 모델" camera-controls camera-orbit="25deg 68deg 108%" min-camera-orbit="auto auto 20%" max-camera-orbit="auto auto 250%" shadow-intensity=".65" interaction-prompt="none"></model-viewer>
 <div id="notice" role="status">3D 모델을 불러오는 중입니다.</div>
 <script>
 const model=document.getElementById('object'), notice=document.getElementById('notice');
 const embedded=parent!==window, origin=new URLSearchParams(location.search).get('parent');
-/* 아임웹이 전달한 6자리 색상만 사용합니다. 뷰어의 바탕을 바꾸며 모델 재질에는 영향을 주지 않습니다. */
+
 const bg=new URLSearchParams(location.search).get('bg');
 if(bg && /^[0-9a-f]{6}$/i.test(bg)){
  document.body.style.background='#'+bg;
  const [r,g,b]=bg.match(/../g).map(channel=>parseInt(channel,16));
  document.body.style.color=(r*0.299+g*0.587+b*0.114)<140?'#fff':'#243127';
 }
-/* 세 장면의 카메라 값은 차례로 좌우 각도, 위아래 각도, 모델과의 거리(%)입니다. */
+
 const angles=[[25,68,108],[100,77,100],[133,61,78]];
 let manual=false, last=-1;
 if(embedded) model.removeAttribute('camera-controls');
-/* 인접한 두 장면의 카메라 값을 스크롤 위치에 맞춰 보간합니다. */
+
 function updateView(p){
  const i=Math.min(1,Math.floor(p)), t=p-i;
  const v=angles[i].map((x,j)=>x+(angles[i+1][j]-x)*t);
  model.setAttribute('camera-orbit',v[0]+'deg '+v[1]+'deg '+v[2]+'%');
 }
-/* 부모 창에서 보낸 장면 신호를 확인하고, 직접 보기 상태에서는 사용자가 카메라를 조작합니다. */
+
 addEventListener('message',e=>{
  const d=e.data;
  if(!embedded||e.source!==parent||e.origin!==origin||d?.type!=='untitled:scene'||!Number.isFinite(d.p))return;
